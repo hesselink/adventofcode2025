@@ -17,10 +17,7 @@ export function zipWith<T, U, V>(f: (t: T, u: U) => V, ts: T[], us: U[]): V[] {
   return vs;
 }
 
-export function sort<T>(
-  xs: T[],
-  compareFn?: ((a: T, b: T) => number) | undefined
-): T[] {
+export function sort<T>(xs: T[], compareFn?: ((a: T, b: T) => number) | undefined): T[] {
   const copy = xs.slice();
   copy.sort(compareFn);
   return copy;
@@ -48,7 +45,17 @@ export function deleteAt<T>(n: number, xs: T[]): T[] {
 }
 
 export function reverse<T>(xs: T[]): T[] {
-  const copy = xs.slice()
-  copy.reverse()
-  return copy
+  const copy = xs.slice();
+  copy.reverse();
+  return copy;
+}
+
+export function scanl<T, U>(f: (prev: U, cur: T) => U, init: U, xs: T[]): U[] {
+  return xs.reduce(
+    (prev: U[], cur) => {
+      const prevEl = prev[prev.length - 1];
+      return [...prev, f(prevEl, cur)];
+    },
+    [init]
+  );
 }
