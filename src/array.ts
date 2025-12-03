@@ -1,3 +1,5 @@
+import { defaultCompare } from "./ordering";
+
 export function unzip<T, U>(xs: [T, U][]): [T[], U[]] {
   const ys: T[] = [];
   const zs: U[] = [];
@@ -58,4 +60,26 @@ export function scanl<T, U>(f: (prev: U, cur: T) => U, init: U, xs: T[]): U[] {
     },
     [init]
   );
+}
+
+export function binarySearch<T>(xs: T[], x: T): number | null;
+export function binarySearch<T, U>(xs: T[], x: U, compareFn: (x: T, y: U) => number): number | null;
+export function binarySearch<T, U>(xs: T[], x: U, compareFn?: (x: T, y: U) => number): number | null {
+  if (!compareFn) {
+    compareFn = defaultCompare as (x: T, y: U) => number;
+  }
+  let lower = 0;
+  let upper = xs.length - 1;
+  while (lower <= upper) {
+    const mid = lower + Math.floor((upper - lower) / 2);
+    const compareRes = compareFn(xs[mid], x);
+    if (compareRes > 0) {
+      upper = mid - 1;
+    } else if (compareRes < 0) {
+      lower = mid + 1;
+    } else {
+      return mid;
+    }
+  }
+  return null;
 }
