@@ -65,6 +65,10 @@ async function downloadInputIfNeeded(day: number): Promise<void> {
       },
     });
     const text = await resp.text();
+    if (!resp.ok) {
+      console.log(`Error downloading input: ${text}`);
+      exit(1);
+    }
     fs.writeFileSync(inputPath, text);
     console.log("Done");
   }
