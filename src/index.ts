@@ -3,8 +3,8 @@ import Process, { exit } from "process";
 import { comparing } from "./ordering.js";
 import { sort } from "./array.js";
 import path from "path";
+import fs from "fs";
 
-const dayArg = +Process.argv[2];
 type Day = {
   part1: () => Promise<any>;
   part2?: () => Promise<any>;
@@ -12,14 +12,9 @@ type Day = {
 
 const days = await importDays();
 
-if (Number.isNaN(dayArg)) {
-  console.log("Please specify the day as a numeric argument");
-  exit(1);
-}
-if (dayArg < 1 || dayArg > days.length) {
-  console.log("Days argument out of bounds");
-  exit(1);
-}
+const dayArg = parseDayArg();
+
+await downloadInputIfNeeded(dayArg);
 
 run(days[dayArg - 1]);
 
@@ -38,6 +33,41 @@ async function importDays(): Promise<Day[]> {
     days.push(day);
   }
   return days;
+}
+
+function parseDayArg(): number {
+  const dayArg = +Process.argv[2];
+
+  if (Number.isNaN(dayArg)) {
+    console.log("Please specify the day as a numeric argument");
+    exit(1);
+  }
+  if (dayArg < 1 || dayArg > days.length) {
+    console.log("Days argument out of bounds");
+    exit(1);
+  }
+
+  return dayArg;
+}
+
+async function downloadInputIfNeeded(day: number): Promise<void> {
+  const inputPath = import.meta.dirname + "/../input/" + day;
+  if (!fs.existsSync(inputPath)) {
+    console.log("Downloading input...");
+    const sessionId = process.env["AOC_SESSION_ID"];
+    if (!sessionId) {
+      console.log("Please set the AOC_SESSION_ID environment variable to download inputs.");
+      exit(1);
+    }
+    const resp = await fetch(`https://adventofcode.com/2025/day/${day}/input`, {
+      headers: {
+        Cookie: `session=${sessionId}`,
+      },
+    });
+    const text = await resp.text();
+    fs.writeFileSync(inputPath, text);
+    console.log("Done");
+  }
 }
 
 function run(day: Day) {
