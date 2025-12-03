@@ -1,5 +1,5 @@
 import { readFile } from "fs/promises";
-import { binarySearch, sort, sum } from "./array";
+import { binarySearch, replicate, sort, sum, unique } from "./array";
 import { comparing } from "./ordering";
 
 async function readInput(): Promise<[number, number][]> {
@@ -25,7 +25,16 @@ export async function part1() {
   return sum(matches);
 }
 
-export async function part2() {}
+export async function part2() {
+  let rngs = await readInput();
+  const sortedRngs = sort(
+    rngs,
+    comparing((r) => r[0])
+  );
+  const ns = sillyNumbers2();
+  const matches = ns.filter((n) => isInRange(n, sortedRngs));
+  return sum(matches);
+}
 
 function sillyNumbers(): number[] {
   const ns = [];
@@ -46,4 +55,15 @@ function isInRange(x: number, xs: [number, number][]): boolean {
     }
   });
   return ix !== null;
+}
+
+function sillyNumbers2(): number[] {
+  const ns = [];
+  for (let i = 0; i < 100000; i++) {
+    const iStr = "" + i;
+    for (let j = 2; j <= Math.floor(10 / iStr.length); j++) {
+      ns.push(+replicate(j, iStr).join(""));
+    }
+  }
+  return unique(ns);
 }

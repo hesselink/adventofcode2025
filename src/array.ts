@@ -83,3 +83,16 @@ export function binarySearch<T, U>(xs: T[], x: U, compareFn?: (x: T, y: U) => nu
   }
   return null;
 }
+
+export function replicate<T>(n: number, x: T): T[] {
+  const res = [];
+  for (let i = 0; i < n; i++) {
+    res.push(x);
+  }
+  return res;
+}
+
+export function unique<T>(xs: T[]): T[] {
+  const res: Set<T> = new Set(xs);
+  return [...res];
+}
