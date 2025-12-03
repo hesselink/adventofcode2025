@@ -4,6 +4,8 @@ import { comparing } from "./ordering.js";
 import { sort } from "./array.js";
 import path from "path";
 import fs from "fs";
+import mustache from "mustache";
+import readline from "readline/promises";
 
 type Day = {
   part1: () => Promise<any>;
@@ -12,7 +14,7 @@ type Day = {
 
 const days = await importDays();
 
-const dayArg = parseDayArg();
+const dayArg = await parseDayArg();
 
 await downloadInputIfNeeded(dayArg);
 
@@ -35,7 +37,7 @@ async function importDays(): Promise<Day[]> {
   return days;
 }
 
-function parseDayArg(): number {
+async function parseDayArg(): Promise<number> {
   const dayArg = +Process.argv[2];
 
   if (Number.isNaN(dayArg)) {
@@ -43,8 +45,20 @@ function parseDayArg(): number {
     exit(1);
   }
   if (dayArg < 1 || dayArg > days.length) {
-    console.log("Days argument out of bounds");
-    exit(1);
+    const rl = readline.createInterface(process.stdin, process.stdout, undefined, true);
+    while (true) {
+      const answer = await rl.question(`Day ${dayArg} does not exist yet. Create? [y/n] `);
+      if (answer === "y") {
+        const template = fs.readFileSync(import.meta.dirname + "/../templates/day.ts");
+        const rendered = mustache.render(template.toString(), { DAY: dayArg });
+        const outPath = import.meta.dirname + "/day" + dayArg + ".ts";
+        fs.writeFileSync(outPath, rendered);
+        console.log(`Created solution file for day ${dayArg} at ${outPath}.`);
+        exit(0);
+      } else if (answer === "n") {
+        exit(1);
+      }
+    }
   }
 
   return dayArg;
