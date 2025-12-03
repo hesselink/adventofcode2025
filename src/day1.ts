@@ -1,5 +1,5 @@
 import { readFile } from "fs/promises";
-import { scanl } from "./array";
+import { scanl } from "./array.js";
 
 async function readInput(): Promise<number[]> {
   const f = await readFile("input/1");

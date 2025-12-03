@@ -1,4 +1,4 @@
-import { defaultCompare } from "./ordering";
+import { defaultCompare } from "./ordering.js";
 
 export function unzip<T, U>(xs: [T, U][]): [T[], U[]] {
   const ys: T[] = [];

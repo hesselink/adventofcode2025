@@ -1,5 +1,5 @@
 import { readFile } from "fs/promises";
-import { sum } from "./array";
+import { sum } from "./array.js";
 
 type Bank = number[];
 

@@ -1,6 +1,6 @@
 import { readFile } from "fs/promises";
-import { binarySearch, replicate, sort, sum, unique } from "./array";
-import { comparing } from "./ordering";
+import { binarySearch, replicate, sort, sum, unique } from "./array.js";
+import { comparing } from "./ordering.js";
 
 async function readInput(): Promise<[number, number][]> {
   const f = await readFile("input/2");
