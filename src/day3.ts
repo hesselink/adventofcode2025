@@ -17,7 +17,11 @@ export async function part1() {
   return sum(maxs);
 }
 
-export async function part2() {}
+export async function part2() {
+  const bs = await readInput();
+  const maxs = bs.map(maxJoltage2);
+  return sum(maxs);
+}
 
 function firstOccurrences(bank: Bank): number[] {
   const firstIndices: number[] = [];
@@ -44,4 +48,26 @@ function maxJoltage(bank: Bank): number {
     }
   }
   throw new Error("Nothing found, impossible");
+}
+
+function maxJoltage2(bank: Bank): number {
+  return maxJoltageSelecting(bank, 12)!;
+}
+
+function maxJoltageSelecting(bank: Bank, n: number): number | null {
+  const initialIndices = firstOccurrences(bank);
+  for (let i = 9; i >= 0; i--) {
+    const ix = initialIndices[i];
+    if (ix !== undefined) {
+      if (n === 1) {
+        return i;
+      } else {
+        const restMax = maxJoltageSelecting(bank.slice(ix + 1), n - 1);
+        if (restMax !== null) {
+          return +("" + i + restMax);
+        }
+      }
+    }
+  }
+  return null;
 }
