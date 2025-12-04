@@ -1,24 +1,48 @@
 import { glob } from "glob";
-import Process, { exit } from "process";
+import { exit } from "process";
 import { comparing } from "./ordering.js";
 import { sort } from "./array.js";
 import path from "path";
 import fs from "fs";
 import mustache from "mustache";
 import readline from "readline/promises";
+import { Argument, Command } from "@commander-js/extra-typings";
 
 type Day = {
-  part1: () => Promise<any>;
-  part2?: () => Promise<any>;
+  part1: (inFile?: string) => Promise<any>;
+  part2?: (inFile?: string) => Promise<any>;
 };
 
 const days = await importDays();
 
-const dayArg = await parseDayArg();
+const program = new Command();
 
-await downloadInputIfNeeded(dayArg);
+program.command("run", { isDefault: true }).addArgument(new Argument("<day>").argParser(parseInt)).action(doRun);
 
-run(days[dayArg - 1]);
+program.command("test").addArgument(new Argument("<day>").argParser(parseInt)).action(doTest);
+
+program.parse();
+
+// const program = new Command()
+//   // .addArgument(new Argument("<day>").argParser(parseInt))
+//   // .action(doRun)
+//   .command("test <day>")
+//   // .addArgument(new Argument("<day>").argParser(parseInt))
+//   .action(doTest);
+// console.log(argv);
+// program.parse();
+// const options = program.opts();
+
+async function doRun(dayArg: number) {
+  await createDayIfMissing(dayArg);
+  await downloadInputIfNeeded(dayArg);
+  run(days[dayArg - 1]);
+}
+
+async function doTest(dayArg: number) {
+  await createDayIfMissing(dayArg);
+  test(days[dayArg - 1], dayArg);
+}
 
 async function importDays(): Promise<Day[]> {
   const days = [];
@@ -37,13 +61,7 @@ async function importDays(): Promise<Day[]> {
   return days;
 }
 
-async function parseDayArg(): Promise<number> {
-  const dayArg = +Process.argv[2];
-
-  if (Number.isNaN(dayArg)) {
-    console.log("Please specify the day as a numeric argument");
-    exit(1);
-  }
+async function createDayIfMissing(dayArg: number): Promise<number> {
   if (dayArg < 1 || dayArg > days.length) {
     const rl = readline.createInterface(process.stdin, process.stdout, undefined, true);
     while (true) {
@@ -89,5 +107,32 @@ async function downloadInputIfNeeded(day: number): Promise<void> {
 }
 
 function run(day: Day) {
-  day.part1().then(console.log).then(day.part2).then(console.log);
+  day
+    .part1()
+    .then(console.log)
+    .then((_) => day.part2?.())
+    .then(console.log);
+}
+
+const testResourcesPath = "tests/resources";
+
+function test(day: Day, dayArg: number) {
+  const inPath = `${testResourcesPath}/${dayArg}.in`;
+  day
+    .part1(inPath)
+    .then((out) => checkOutput(out, dayArg))
+    .then((_) => day.part2?.(inPath))
+    .then((out) => out !== undefined && checkOutput(out, dayArg, 2));
+}
+
+function checkOutput(out: string, dayArg: number, part?: number): void {
+  out = out.toString().trim();
+  const outPath = `${testResourcesPath}/${dayArg}${part ? "." + part : ""}.out`;
+  const expected = fs.readFileSync(outPath).toString().trim();
+  if (out !== expected) {
+    console.error(`Part ${part ?? 1} failed, expected ${expected} but got ${out}.`);
+    exit(1);
+  } else {
+    console.log(`Part ${part ?? 1} ok, got ${out}`);
+  }
 }
