@@ -29,6 +29,10 @@ export function sum(xs: number[]): number {
   return xs.reduce((x, y) => x + y, 0);
 }
 
+export function product(xs: number[]): number {
+  return xs.reduce((x, y) => x * y, 1);
+}
+
 export function tail<T>(xs: T[]): T[] | undefined {
   if (xs.length === 0) {
     return undefined;
@@ -95,4 +99,17 @@ export function replicate<T>(n: number, x: T): T[] {
 export function unique<T>(xs: T[]): T[] {
   const res: Set<T> = new Set(xs);
   return [...res];
+}
+
+export function transpose<T>(xss: T[][]): T[][] {
+  const maxLen = Math.max(...xss.map((xs) => xs.length));
+  const res = Array(maxLen)
+    .fill(undefined)
+    .map((_) => Array(xss.length).fill(undefined));
+  for (const [yIx, xs] of xss.entries()) {
+    for (const [xIx, x] of xs.entries()) {
+      res[xIx][yIx] = x;
+    }
+  }
+  return res;
 }
