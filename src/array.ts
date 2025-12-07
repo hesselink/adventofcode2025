@@ -113,3 +113,25 @@ export function transpose<T>(xss: T[][]): T[][] {
   }
   return res;
 }
+
+export function splitWhen<T>(xs: T[], cond: (x: T) => boolean): T[][] {
+  const res: T[][] = [];
+  let block: T[] | undefined;
+  for (const x of xs) {
+    if (cond(x)) {
+      if (block !== undefined) {
+        res.push(block);
+        block = undefined;
+      }
+    } else {
+      if (block === undefined) {
+        block = [];
+      }
+      block.push(x);
+    }
+  }
+  if (block !== undefined) {
+    res.push(block);
+  }
+  return res;
+}
