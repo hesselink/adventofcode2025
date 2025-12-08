@@ -135,3 +135,14 @@ export function splitWhen<T>(xs: T[], cond: (x: T) => boolean): T[][] {
   }
   return res;
 }
+
+export function only<T>(xs: T[]): T {
+  if (xs.length !== 1) {
+    throw new Error(`Expected singleton array, got one of length ${xs.length}`);
+  }
+  return xs[0];
+}
+
+export function remove<T>(x: T, xs: T[]): T[] {
+  return xs.filter((y) => x !== y);
+}
