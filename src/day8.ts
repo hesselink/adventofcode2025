@@ -39,8 +39,27 @@ export async function part1(inFile?: string) {
 }
 
 export async function part2(inFile?: string) {
-  const input = await readInput(inFile);
-  // TODO solution part 2
+  const points = await readInput(inFile);
+  const distances: [number, [Pos3, Pos3]][] = [];
+  for (const [ix, p1] of points.entries()) {
+    for (let i = ix + 1; i < points.length; i++) {
+      const p2 = points[i];
+      const d = distance(p1, p2);
+      distances.push([d, [p1, p2]]);
+    }
+  }
+  const orderedDistances = sort(
+    distances,
+    comparing((d) => d[0])
+  );
+  let graph = new Graph(points, []);
+  let added = 0;
+  while (!graph.isConnected()) {
+    graph.addEdge(orderedDistances[added][1]);
+    added += 1;
+  }
+  const lastEdge = orderedDistances[added - 1][1];
+  return lastEdge[0][0] * lastEdge[1][0];
 }
 
 function distance([x1, y1, z1]: Pos3, [x2, y2, z2]: Pos3): number {

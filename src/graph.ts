@@ -70,6 +70,22 @@ export class Graph<N> {
     }
     return components;
   }
+
+  isConnected(): boolean {
+    const visited = new Set();
+    if (this.nodes.size === 0) {
+      return true;
+    }
+    let toVisit = [this.getNodes()[0]];
+    while (toVisit.length > 0) {
+      const cur = toVisit.pop()!;
+      visited.add(cur);
+      const neighbors = this.neighbors(cur);
+      const notVisited = neighbors.difference(visited);
+      toVisit = [...toVisit, ...notVisited];
+    }
+    return visited.size === this.order();
+  }
 }
 
 export function merge<N>(...gs: Graph<N>[]): Graph<N> {
