@@ -26,16 +26,6 @@ program.command("test").addArgument(new Argument("<day>").argParser(parseInt)).a
 
 program.parse();
 
-// const program = new Command()
-//   // .addArgument(new Argument("<day>").argParser(parseInt))
-//   // .action(doRun)
-//   .command("test <day>")
-//   // .addArgument(new Argument("<day>").argParser(parseInt))
-//   .action(doTest);
-// console.log(argv);
-// program.parse();
-// const options = program.opts();
-
 async function doRun(dayArg: number) {
   await createDayIfMissing(dayArg);
   await downloadInputIfNeeded(dayArg);
