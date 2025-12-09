@@ -7,6 +7,9 @@ import fs from "fs";
 import mustache from "mustache";
 import readline from "readline/promises";
 import { Argument, Command } from "@commander-js/extra-typings";
+import dotenv from "dotenv";
+
+dotenv.config({ quiet: true });
 
 type Day = {
   part1: (inFile?: string) => Promise<any>;
