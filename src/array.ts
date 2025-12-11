@@ -19,6 +19,10 @@ export function zipWith<T, U, V>(f: (t: T, u: U) => V, ts: T[], us: U[]): V[] {
   return vs;
 }
 
+export function zip<T, U>(ts: T[], us: U[]): [T, U][] {
+  return zipWith((t, u) => [t, u], ts, us);
+}
+
 export function sort<T>(xs: T[], compareFn?: ((a: T, b: T) => number) | undefined): T[] {
   const copy = xs.slice();
   copy.sort(compareFn);
@@ -145,4 +149,12 @@ export function only<T>(xs: T[]): T {
 
 export function remove<T>(x: T, xs: T[]): T[] {
   return xs.filter((y) => x !== y);
+}
+
+export function max(xs: number[]): number {
+  return xs.reduce((x, y) => Math.max(x, y));
+}
+
+export function min(xs: number[]): number {
+  return xs.reduce((x, y) => Math.min(x, y));
 }
