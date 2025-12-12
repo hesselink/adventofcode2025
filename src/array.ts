@@ -158,3 +158,15 @@ export function max(xs: number[]): number {
 export function min(xs: number[]): number {
   return xs.reduce((x, y) => Math.min(x, y));
 }
+
+export function eq<T>(xs: T[], ys: T[], elEq: (x: T, y: T) => boolean = (x, y) => x === y): boolean {
+  if (xs.length !== ys.length) {
+    return false;
+  }
+  for (let i = 0; i < xs.length; i++) {
+    if (!elEq(xs[i], ys[i])) {
+      return false;
+    }
+  }
+  return true;
+}
