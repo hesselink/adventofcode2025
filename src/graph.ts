@@ -1,13 +1,25 @@
-import { remove, sort, unique } from "./array.js";
+import { remove } from "./array.js";
 import { MultiMap } from "./multimap.js";
+
+export interface Options {
+  directed: boolean;
+}
+
+const defaultOptions: Options = {
+  directed: false,
+};
 
 export class Graph<N> {
   nodes: Set<N>;
   edges: MultiMap<N, N>;
+  revEdges: MultiMap<N, N>;
+  options: Options;
 
-  constructor(nodes: N[], edges: [N, N][]) {
+  constructor(nodes: N[], edges: [N, N][], options: Options = defaultOptions) {
+    this.options = options;
     this.nodes = new Set(nodes);
-    this.edges = new MultiMap([...edges, ...(edges.map(([n1, n2]) => [n2, n1]) as [N, N][])]);
+    this.edges = new MultiMap(edges);
+    this.revEdges = new MultiMap(edges.map(([n1, n2]) => [n2, n1]));
   }
 
   hasNode(n: N): boolean {
@@ -20,7 +32,8 @@ export class Graph<N> {
   }
 
   addEdge([n1, n2]: [N, N]): this {
-    this.edges.add(n1, n2).add(n2, n1);
+    this.edges.add(n1, n2);
+    this.revEdges.add(n2, n1);
     return this;
   }
 
@@ -29,11 +42,23 @@ export class Graph<N> {
   }
 
   getEdges(): [N, N][] {
-    return unique(this.edges.toArray().map((e) => sort(e) as [N, N]));
+    return this.edges.toArray();
   }
 
   neighbors(n: N): Set<N> {
-    return this.edges.get(n);
+    if (this.options.directed) {
+      return this.edges.get(n);
+    } else {
+      return this.edges.get(n).union(this.revEdges.get(n));
+    }
+  }
+
+  inNeighbors(n: N): Set<N> {
+    if (this.options.directed) {
+      return this.revEdges.get(n);
+    } else {
+      return this.neighbors(n);
+    }
   }
 
   order(): number {

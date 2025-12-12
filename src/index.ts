@@ -111,10 +111,12 @@ const testResourcesPath = "tests/resources";
 
 function test(day: Day, dayArg: number) {
   const inPath = `${testResourcesPath}/${dayArg}.in`;
+  const inPath2 = `${testResourcesPath}/${dayArg}.2.in`;
+  const hasIn2 = fs.existsSync(inPath2);
   day
     .part1(inPath)
     .then((out) => checkOutput(out, dayArg))
-    .then((_) => day.part2?.(inPath))
+    .then((_) => day.part2?.(hasIn2 ? inPath2 : inPath))
     .then((out) => out !== undefined && checkOutput(out, dayArg, 2));
 }
 

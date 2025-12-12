@@ -170,3 +170,23 @@ export function eq<T>(xs: T[], ys: T[], elEq: (x: T, y: T) => boolean = (x, y) =
   }
   return true;
 }
+
+export function permutations<T>(xs: T[]): T[][] {
+  if (xs.length === 0) {
+    return [[]];
+  }
+  const hd = xs[0];
+  const tl = xs.slice(1);
+  const restPermutations = permutations(tl);
+  return restPermutations.flatMap((perm) => insertions(hd, perm));
+
+  function insertions(x: T, xs: T[]): T[][] {
+    const results = [];
+    for (let i = 0; i <= xs.length; i++) {
+      const copy = xs.slice();
+      copy.splice(i, 0, x);
+      results.push(copy);
+    }
+    return results;
+  }
+}
